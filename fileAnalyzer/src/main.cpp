@@ -1,73 +1,100 @@
-#include <iostream>
-#include <string>
+#include <algorithm>
 #include <fstream>
-#include <sstream>
+#include <iostream>
 #include <map>
+#include <sstream>
+#include <string>
+#include <vector>
 
-// Count number of lines in the file
-int countLines(std::ifstream& file) {
-    int lineCount = 0;
-    std::string line;
+using namespace std;
 
-    while (std::getline(file, line)) {
-        lineCount++;
+// Count number of lines in a file
+int lineCount(const string& filename)
+{
+    ifstream file(filename);
+    if (!file.is_open()) {
+        cout << "Error opening file\n";
+        return -1;
     }
-    return lineCount;
+
+    int count = 0;
+    string line;
+
+    while (getline(file, line)) {
+        count++;
+    }
+
+    return count;
 }
 
-// Count number of words in file
-int countWords(std::ifstream& file) {
-    int wordCount = 0;
-    std::string line;
+// Count number of words in a file
+int wordCount(const string& filename)
+{
+    ifstream file(filename);
+    if (!file.is_open()) {
+        cout << "Error opening file\n";
+        return -1;
+    }
 
-    while (std::getline(file, line)) {
-        std::stringstream ss(line);
-        std::string word;
+    int count = 0;
+    string line;
+
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string word;
         while (ss >> word) {
-            wordCount++;
+            count++;
         }
     }
-    return wordCount;
+
+    return count;
 }
 
-// Print word frequency
-void printWordFrequency(std::ifstream& file, int limit = 10) {
-    std::map<std::string, int> frequency;
-    std::string line;
+// Print top N most frequent words
+int wordFrequency(const string& filename, int limit = 10)
+{
+    ifstream file(filename);
+    if (!file.is_open()) {
+        cout << "Error opening file\n";
+        return -1;
+    }
 
-    while (std::getline(file, line)) {
-        std::stringstream ss(line);
-        std::string word;
+    map<string, int> frequency;
+    string line;
+
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string word;
         while (ss >> word) {
             frequency[word]++;
         }
     }
 
-    int count = 0;
-    for (const auto& pair : frequency) {
-        if (count >= limit) break;
-        std::cout << pair.first << " : " << pair.second << '\n';
-        count++;
+    vector<pair<string, int>> words(frequency.begin(), frequency.end());
+
+    sort(words.begin(), words.end(),
+         [](const auto& a, const auto& b) {
+             return a.second > b.second;
+         });
+
+    cout << "\nTop " << limit << " Words:\n";
+
+    for (size_t i = 0; i < words.size() && i < limit; i++) {
+        cout << words[i].first << " : " << words[i].second << '\n';
     }
+
+    return 0;
 }
 
-int main() {
-    std::string filename;
-    std::cin >> filename;
+int main(int argc,char* argv[] )
+{
+    string filename;
+    filename= argv[1];
 
-    std::ifstream file1(filename);
-    std::ifstream file2(filename);
-    std::ifstream file3(filename);
+    cout << "Total Lines : " << lineCount(filename) << '\n';
+    cout << "Total Words : " << wordCount(filename) << '\n';
 
-    if (!file1 || !file2 || !file3) {
-        std::cout << "Error: Could not open file\n";
-        return 1;
-    }
-
-    std::cout << "Total Lines: " << countLines(file1) << '\n';
-    std::cout << "Total Words: " << countWords(file2) << '\n';
-    std::cout << "\nTop Words:\n";
-    printWordFrequency(file3);
+    wordFrequency(filename);
 
     return 0;
 }
